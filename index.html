@@ -1,151 +1,2389 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f5f7">
-  <title>SGSTI | Falabella</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SGSTI · Gestor de Incidencias TI (ITIL 4 & ISO/IEC 20000-1) — MVP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --sidebar-bg: #0f172a;
+      --sidebar-hover: #1e293b;
+      --sidebar-ink: #f8fafc;
+      --sidebar-muted: #94a3b8;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      /* Paleta corporativa original del repositorio (styles.css) */
+      --red: #e1253b;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+      --red-dark: #b91c1c;
+
+      --green: #10b981;
+      --green-soft: #ecfdf5;
+      --green-border: #a7f3d0;
+      --green-dark: #047857;
+
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --amber-dark: #b45309;
+
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --blue-dark: #1d4ed8;
+
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 16px 32px rgba(15, 23, 42, 0.14);
+
+      --font-heading: 'Manrope', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .brand-title, .kpi-value {
+      font-family: var(--font-heading);
+      letter-spacing: -0.02em;
+    }
+
+    /* App Shell Layout */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 272px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--sidebar-bg);
+      color: var(--sidebar-ink);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 16px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--red) 0%, #be123c 100%);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(225, 37, 59, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #fff;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--sidebar-muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .nav-section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--sidebar-muted);
+      padding: 8px 12px 6px;
+      font-weight: 700;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cbd5e1;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-btn:hover {
+      background: var(--sidebar-hover);
+      color: #fff;
+    }
+
+    .nav-btn.active {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(225, 37, 59, 0.3);
+    }
+
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .nav-btn.active .nav-badge {
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    .sidebar-standards {
+      margin-top: auto;
+      padding: 14px;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+    }
+
+    .sidebar-standards-title {
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sidebar-standards p {
+      color: var(--sidebar-muted);
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .repo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #93c5fd;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .repo-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-context {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .sample-pill {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      border: 1px solid var(--blue-border);
+    }
+
+    .freeze-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .freeze-pill.is-frozen {
+      background: var(--amber-soft);
+      color: var(--amber-dark);
+      border: 1px solid var(--amber-border);
+    }
+
+    .freeze-pill.is-open {
+      background: var(--green-soft);
+      color: var(--green-dark);
+      border: 1px solid var(--green-border);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Campaign Freeze Switch */
+    .campaign-switch-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .switch-input {
+      appearance: none;
+      width: 40px;
+      height: 22px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      outline: none;
+    }
+
+    .switch-input::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch-input:checked {
+      background: var(--red);
+    }
+
+    .switch-input:checked::after {
+      transform: translateX(18px);
+    }
+
+    .switch-input:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--red-dark);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-alt);
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #fff;
+    }
+
+    .btn-amber:hover:not(:disabled) {
+      background: var(--amber-dark);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Global Campaign Freeze Banner */
+    .freeze-banner {
+      margin: 16px 24px 0;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .freeze-banner.frozen {
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      color: var(--red-dark);
+    }
+
+    .freeze-banner.normal {
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: var(--green-dark);
+    }
+
+    /* Views Container */
+    .main-content {
+      padding: 20px 24px 36px;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* KPI 6-card Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .kpi-meta {
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .kpi-meta.good { color: var(--green-dark); }
+    .kpi-meta.warn { color: var(--amber-dark); }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .desk-layout {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .card-subtitle {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Monitored Critical Services */
+    .service-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .service-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .service-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .service-code {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .service-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .service-metrics {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-ok {
+      background: var(--green-soft);
+      color: var(--green-dark);
+      border: 1px solid var(--green-border);
+    }
+
+    .badge-warn {
+      background: var(--amber-soft);
+      color: var(--amber-dark);
+      border: 1px solid var(--amber-border);
+    }
+
+    .badge-crit {
+      background: var(--red-soft);
+      color: var(--red-dark);
+      border: 1px solid var(--red-border);
+    }
+
+    .badge-info {
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      border: 1px solid var(--blue-border);
+    }
+
+    /* APM Alerts List */
+    .apm-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .apm-item {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border-left: 4px solid var(--amber);
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .apm-item.crit {
+      border-left-color: var(--red);
+      background: #fff5f5;
+    }
+
+    .apm-item.ok {
+      border-left-color: var(--green);
+    }
+
+    .apm-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .apm-msg {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .apm-sub {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    /* Service Desk Toolbar */
+    .desk-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-tab {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-tab:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .filter-tab.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-body);
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .search-input:focus {
+      outline: 2px solid var(--blue);
+      border-color: transparent;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink-secondary);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr {
+      transition: background 0.12s ease;
+      cursor: pointer;
+    }
+
+    tbody tr:hover {
+      background: #f1f5f9;
+    }
+
+    tbody tr.selected-row {
+      background: var(--blue-soft);
+    }
+
+    .ticket-id {
+      font-family: var(--font-heading);
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .ticket-title-cell {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .select-inline {
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    /* ITIL Priority Matrix */
+    .matrix-table th, .matrix-table td {
+      text-align: center;
+      padding: 8px;
+      font-size: 12px;
+    }
+
+    .p-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 11.5px;
+    }
+
+    .p-1 { background: var(--red-soft); color: var(--red-dark); border: 1px solid var(--red-border); }
+    .p-2 { background: var(--amber-soft); color: var(--amber-dark); border: 1px solid var(--amber-border); }
+    .p-3 { background: var(--blue-soft); color: var(--blue-dark); border: 1px solid var(--blue-border); }
+    .p-4 { background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border-strong); }
+
+    /* Knowledge Base & Escalation List */
+    .kb-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kb-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .kb-code {
+      font-weight: 800;
+      color: var(--blue-dark);
+      margin-right: 6px;
+    }
+
+    /* War Room Logbook */
+    .logbook-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      max-height: 290px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .log-entry {
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      line-height: 1.45;
+    }
+
+    .log-entry:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .log-time {
+      color: #38bdf8;
+      font-weight: 700;
+      margin-right: 8px;
+    }
+
+    .log-author {
+      color: #fbbf24;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    .log-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Modal Dialog */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 580px;
+      padding: 24px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .form-control {
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      background: var(--surface);
+    }
+
+    .form-control:focus {
+      outline: 2px solid var(--blue);
+      border-color: transparent;
+    }
+
+    .priority-preview {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    /* Responsive Breakpoints from Repository (1600px, 1250px, 900px, 620px) */
+    @media (max-width: 1600px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 1250px) {
+      .grid-2, .desk-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        height: auto;
+        padding: 14px 16px;
+      }
+      .nav-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .nav-btn {
+        width: auto;
+        flex: 1 1 calc(50% - 6px);
+      }
+      .sidebar-standards {
+        display: none;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 620px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .topbar, .main-content {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+      .freeze-banner {
+        margin-left: 14px;
+        margin-right: 14px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .nav-btn {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="#" aria-label="Falabella SGSTI, inicio">
-        <span class="brand-mark">f</span>
-        <span class="brand-name">falabella<span class="brand-sub">SGSTI · OPERACIONES TI</span></span>
-      </a>
-      <div class="sidebar-label">ESPACIO DE TRABAJO</div>
-      <nav class="main-nav" aria-label="Navegación principal">
-        <button class="nav-item active" data-view="dashboard"><span class="nav-icon">◫</span><span>Dashboard operativo</span><span class="nav-badge">3</span></button>
-        <button class="nav-item" data-view="desk"><span class="nav-icon">▤</span><span>Service Desk</span><span class="nav-count">24</span></button>
-        <button class="nav-item" data-view="warroom"><span class="nav-icon">◉</span><span>War Room</span><span class="live-dot"></span></button>
-        <button class="nav-item" data-view="changes"><span class="nav-icon">⟳</span><span>Cambios y mejora</span></button>
-      </nav>
-      <div class="sidebar-label tools-label">GESTIÓN ITIL 4</div>
-      <div class="side-links">
-        <a href="#" data-action="show" data-message="Catálogo de servicios: 18 servicios publicados."><span>▦</span> Catálogo de servicios</a>
-        <a href="#" data-action="show" data-message="Base de conocimiento: artículos operativos disponibles."><span>▧</span> Base de conocimiento</a>
-        <a href="#" data-action="show" data-message="Informes y auditoría listos para consulta."><span>▥</span> Informes y auditoría</a>
+    <!-- Sidebar Fijo -->
+    <aside class="sidebar" aria-label="Navegación principal SGSTI">
+      <div class="brand-box">
+        <div class="brand-mark">TI</div>
+        <div>
+          <div class="brand-title">SGSTI · ITIL 4</div>
+          <div class="brand-sub">ISO/IEC 20000-1 · Continuidad</div>
+        </div>
       </div>
-      <div class="sidebar-bottom">
-        <div class="side-status"><span class="status-pulse"></span><span><strong>Todos los sistemas</strong><small>Operativos · actualizado ahora</small></span></div>
-        <div class="user-profile"><div class="avatar">MC</div><span><strong>María Cárdenas</strong><small>Service Delivery Manager</small></span><span class="more">···</span></div>
+
+      <div class="nav-section-label">Módulos Operativos</div>
+      <ul class="nav-list" role="tablist">
+        <li>
+          <button type="button" class="nav-btn active" data-view="dashboard" role="tab" aria-selected="true">
+            <span class="nav-btn-left">📊 Dashboard Operativo</span>
+            <span class="nav-badge">6 KPIs</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-btn" data-view="desk" role="tab" aria-selected="false">
+            <span class="nav-btn-left">🎧 Consola Service Desk</span>
+            <span class="nav-badge" id="navTicketCount">6</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-btn" data-view="warroom" role="tab" aria-selected="false">
+            <span class="nav-btn-left">🚨 War Room (P1/DRP)</span>
+            <span class="nav-badge" id="navP1Count">1 P1</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-btn" data-view="changes" role="tab" aria-selected="false">
+            <span class="nav-btn-left">🛡️ Control de Cambios</span>
+            <span class="nav-badge">CAB</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="sidebar-standards">
+        <div class="sidebar-standards-title">✔️ Propuesta MVP · SGSTI</div>
+        <p>Arquitectura SPA ligera en Vanilla JS con matriz de prioridad ITIL 4, bitácora segura anti-XSS y gobernanza Change Freeze para campañas críticas como Cyber WOW.</p>
+        <a class="repo-link" href="https://github.com/KeylaMia/gestor-incidencias-TI" target="_blank" rel="noopener">
+          🔗 Repositorio Base en GitHub ↗
+        </a>
       </div>
     </aside>
 
-    <main class="main-area">
+    <!-- Área Principal -->
+    <div class="workspace">
+      <!-- Topbar Contextual -->
       <header class="topbar">
-        <div class="breadcrumbs"><span>Operaciones TI</span><span class="crumb-sep">/</span><strong id="current-crumb">Dashboard operativo</strong></div>
-        <div class="topbar-actions">
-          <div class="campaign-switch-wrap"><span class="mode-caption">MODO CAMPAÑA</span><button class="campaign-switch on" id="campaignSwitch" aria-pressed="true" aria-label="Alternar modo Campaña y Change Freeze"><span></span></button><span class="freeze-label" id="freezeLabel">CHANGE FREEZE <i>ACTIVO</i></span></div>
-          <button class="icon-button notification-button" aria-label="Notificaciones" data-action="show" data-message="Tienes 3 alertas operativas sin revisar.">♧<span class="notification-dot"></span></button>
-          <div class="top-avatar">MC</div>
+        <div class="topbar-context">
+          <h1 class="topbar-title" id="currentViewTitle">Dashboard Operativo · Continuidad TI</h1>
+          <span class="sample-pill" title="Datos demostrativos basados en el prototipo SGSTI">Datos Demo · Cyber WOW</span>
+          <span class="freeze-pill is-frozen" id="headerFreezeBadge">🔒 Change Freeze Activo</span>
+        </div>
+
+        <div class="topbar-controls">
+          <label class="campaign-switch-wrap" for="campaignFreezeSwitch">
+            <span>Modo Campaña / Change Freeze</span>
+            <input type="checkbox" id="campaignFreezeSwitch" class="switch-input" checked />
+          </label>
+          <button type="button" class="btn btn-primary" data-action="open-new-ticket">
+            + Registrar Ticket ITIL
+          </button>
         </div>
       </header>
 
-      <div class="page-content">
-        <section class="view active" id="view-dashboard">
-          <div class="page-heading">
-            <div><div class="eyebrow"><span class="eyebrow-dot"></span> CENTRO DE OPERACIONES</div><h1>Dashboard operativo</h1><p class="page-subtitle">Visibilidad en tiempo real de tus servicios y compromisos de campaña.</p></div>
-            <div class="heading-meta"><span class="live-indicator"><i></i> EN VIVO</span><span class="updated">Última actualización <strong>hace 12 s</strong></span><button class="button button-outline" data-action="show" data-message="Datos operativos actualizados.">↻ <span>Actualizar</span></button></div>
-          </div>
-          <div class="campaign-banner"><div class="banner-icon">✳</div><div class="banner-copy"><strong>Cyber WOW · Operación protegida</strong><span>Ventana activa · Change Freeze vigente hasta el 02 jun, 06:00</span></div><div class="banner-right"><span class="banner-chip"><i></i> ALTA DEMANDA</span><span class="banner-divider"></span><span class="banner-time">DÍA 2 DE 4</span></div></div>
-
-          <div class="section-title-row"><div><h2>Indicadores de servicio</h2><span class="section-note">Compromisos de continuidad · ITIL 4 / ISO 20000-1</span></div><span class="period-select">Últimas 24 horas <span>⌄</span></span></div>
-          <div class="kpi-grid">
-            <article class="kpi-card"><div class="kpi-top"><span>Disponibilidad</span><span class="kpi-icon green">↗</span></div><div class="kpi-value">99.96<span>%</span></div><div class="kpi-bottom"><span class="target">META ≥ 99.9%</span><span class="trend positive">↑ 0.04%</span></div><div class="kpi-track"><i class="fill-green" style="width:99.96%"></i></div></article>
-            <article class="kpi-card"><div class="kpi-top"><span>MTTR</span><span class="kpi-icon blue">◷</span></div><div class="kpi-value">1.42<span class="unit">h</span></div><div class="kpi-bottom"><span class="target">META ≤ 2 h</span><span class="trend positive">↓ 18 min</span></div><div class="kpi-track"><i class="fill-blue" style="width:71%"></i></div></article>
-            <article class="kpi-card"><div class="kpi-top"><span>SLA cumplido</span><span class="kpi-icon green">✓</span></div><div class="kpi-value">97.8<span>%</span></div><div class="kpi-bottom"><span class="target">META ≥ 95%</span><span class="trend positive">↑ 1.2%</span></div><div class="kpi-track"><i class="fill-green" style="width:97.8%"></i></div></article>
-            <article class="kpi-card"><div class="kpi-top"><span>Satisfacción CSAT</span><span class="kpi-icon violet">♡</span></div><div class="kpi-value">89<span>%</span></div><div class="kpi-bottom"><span class="target">META ≥ 85%</span><span class="trend positive">↑ 2.4%</span></div><div class="kpi-track"><i class="fill-violet" style="width:89%"></i></div></article>
-            <article class="kpi-card"><div class="kpi-top"><span>Resolución FCR</span><span class="kpi-icon amber">◎</span></div><div class="kpi-value">74<span>%</span></div><div class="kpi-bottom"><span class="target">META ≥ 70%</span><span class="trend positive">↑ 3.1%</span></div><div class="kpi-track"><i class="fill-amber" style="width:74%"></i></div></article>
-            <article class="kpi-card"><div class="kpi-top"><span>Cambios exitosos</span><span class="kpi-icon green">⟳</span></div><div class="kpi-value">98.2<span>%</span></div><div class="kpi-bottom"><span class="target">META ≥ 95%</span><span class="trend positive">↑ 0.8%</span></div><div class="kpi-track"><i class="fill-green" style="width:98.2%"></i></div></article>
-          </div>
-
-          <div class="dashboard-columns">
-            <section class="panel services-panel"><div class="panel-heading"><div><h2>Servicios críticos</h2><span class="section-note">Estado de componentes de negocio</span></div><button class="text-button" data-action="show" data-message="Mostrando el inventario completo de servicios.">Ver catálogo <span>→</span></button></div>
-              <div class="service-list">
-                <div class="service-row"><span class="service-dot ok"></span><span class="service-code">SRV-01</span><span class="service-name">Web / App</span><span class="service-detail">99.98% <small>disponibilidad</small></span><span class="service-state state-ok">Operativo</span></div>
-                <div class="service-row"><span class="service-dot warn"></span><span class="service-code">SRV-02</span><span class="service-name">Catálogo / Precios / Sellers</span><span class="service-detail">99.91% <small>disponibilidad</small></span><span class="service-state state-warn">Degradado</span></div>
-                <div class="service-row"><span class="service-dot ok"></span><span class="service-code">SRV-03</span><span class="service-name">Pagos / Órdenes</span><span class="service-detail">99.99% <small>disponibilidad</small></span><span class="service-state state-ok">Operativo</span></div>
-                <div class="service-row"><span class="service-dot ok"></span><span class="service-code">SRV-04</span><span class="service-name">Service Desk</span><span class="service-detail">99.95% <small>disponibilidad</small></span><span class="service-state state-ok">Operativo</span></div>
-                <div class="service-row"><span class="service-dot ok"></span><span class="service-code">SRV-05</span><span class="service-name">Monitoreo / Seguridad</span><span class="service-detail">100% <small>disponibilidad</small></span><span class="service-state state-ok">Operativo</span></div>
-              </div><div class="panel-foot"><span><span class="foot-dot green-dot"></span> 4 operativos</span><span><span class="foot-dot amber-dot"></span> 1 requiere atención</span><span class="foot-updated">Actualizado hace 12 s</span></div>
-            </section>
-            <section class="panel alerts-panel"><div class="panel-heading"><div><h2>Alertas de monitoreo</h2><span class="section-note">Correlacionadas por APM</span></div><span class="alert-counter">3 activas</span></div>
-              <div class="alert-list">
-                <div class="alert-item alert-critical"><div class="alert-symbol">!</div><div class="alert-content"><div><strong>Latencia elevada en checkout</strong><span class="alert-time">hace 4 min</span></div><p>SRV-03 · Percentil 95 supera los 2.5 s</p><div class="alert-tags"><span class="tag-critical">P1 CRÍTICA</span><span>Dynatrace APM</span></div></div></div>
-                <div class="alert-item alert-warning"><div class="alert-symbol">!</div><div class="alert-content"><div><strong>Sincronización de precios lenta</strong><span class="alert-time">hace 11 min</span></div><p>SRV-02 · Cola de sellers en 82% de capacidad</p><div class="alert-tags"><span class="tag-warning">P2 ALTA</span><span>Datadog APM</span></div></div></div>
-                <div class="alert-item alert-info"><div class="alert-symbol">i</div><div class="alert-content"><div><strong>Escalamiento automático de pods</strong><span class="alert-time">hace 18 min</span></div><p>SRV-01 · Autoescalamiento ejecutado correctamente</p><div class="alert-tags"><span class="tag-info">INFORMATIVA</span><span>Prometheus</span></div></div></div>
-              </div><button class="panel-bottom-link" data-action="show" data-message="Abriendo el centro de alertas APM.">Ver todas las alertas <span>→</span></button>
-            </section>
-          </div>
-          <section class="panel ticket-panel"><div class="panel-heading"><div><h2>Incidencias con SLA en curso</h2><span class="section-note">Tickets P1 / P2 que requieren seguimiento inmediato</span></div><button class="text-button" data-navigate="desk">Abrir Service Desk <span>→</span></button></div>
-            <div class="table-wrap"><table><thead><tr><th>ID / TIPO</th><th>DESCRIPCIÓN</th><th>SERVICIO</th><th>ASIGNADO A</th><th>PRIORIDAD</th><th>SLA RESTANTE</th><th>ESTADO</th></tr></thead><tbody>
-              <tr><td><strong>INC-2841</strong><span class="cell-sub">Incidente</span></td><td>Latencia intermitente en checkout</td><td>Pagos / Órdenes</td><td><span class="assignee"><span class="mini-avatar red-avatar">JP</span> José Paredes</span></td><td><span class="priority p1">P1 · Crítica</span></td><td><span class="sla danger">00:18:42</span></td><td><span class="status-pill status-work">En progreso</span></td></tr>
-              <tr><td><strong>INC-2838</strong><span class="cell-sub">Incidente</span></td><td>Precios desactualizados en sellers</td><td>Catálogo / Precios</td><td><span class="assignee"><span class="mini-avatar blue-avatar">AL</span> Andrea León</span></td><td><span class="priority p2">P2 · Alta</span></td><td><span class="sla warning">01:24:09</span></td><td><span class="status-pill status-escalated">Escalado N2</span></td></tr>
-              <tr><td><strong>INC-2832</strong><span class="cell-sub">Incidente</span></td><td>Demora en confirmación de órdenes</td><td>Pagos / Órdenes</td><td><span class="assignee"><span class="mini-avatar violet-avatar">CR</span> Carlos Rojas</span></td><td><span class="priority p2">P2 · Alta</span></td><td><span class="sla safe">02:06:31</span></td><td><span class="status-pill status-work">En progreso</span></td></tr>
-            </tbody></table></div>
-          </section>
-          <footer class="page-footer"><span>SGSTI · Sistema de Gestión de Servicios de TI</span><span>Alineado a ITIL 4 e ISO/IEC 20000-1 <i>·</i> Entorno de demostración</span></footer>
-        </section>
-
-        <section class="view" id="view-desk">
-          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> PUNTO ÚNICO DE CONTACTO</div><h1>Consola Service Desk</h1><p class="page-subtitle">Gestión integral de incidentes, solicitudes y reclamos de catálogo.</p></div><div class="heading-meta"><span class="live-indicator"><i></i> COLA ACTIVA</span><button class="button button-primary" data-action="show" data-message="Formulario de nuevo ticket listo para completar.">＋ Nuevo ticket</button></div></div>
-          <div class="desk-summary"><div class="summary-item"><span class="summary-icon red-bg">◉</span><span><small>Tickets abiertos</small><strong>24</strong></span><span class="summary-trend">+3 hoy</span></div><div class="summary-item"><span class="summary-icon amber-bg">◷</span><span><small>Próximos a vencer</small><strong>5</strong></span><span class="summary-trend amber-text">en 30 min</span></div><div class="summary-item"><span class="summary-icon green-bg">✓</span><span><small>Resueltos hoy</small><strong>38</strong></span><span class="summary-trend">↑ 12%</span></div><div class="summary-item"><span class="summary-icon blue-bg">↗</span><span><small>SLA cumplido</small><strong>97.8%</strong></span><span class="summary-trend">sobre meta</span></div></div>
-          <div class="desk-layout"><section class="panel desk-table-panel"><div class="panel-heading"><div><h2>Cola de atención</h2><span class="section-note">Priorización por impacto, urgencia y SLA</span></div><button class="button button-outline compact" data-action="show" data-message="Filtros avanzados disponibles próximamente.">☷ Filtros</button></div>
-            <div class="desk-toolbar"><div class="filter-tabs"><button class="filter-tab selected" data-filter="all">Todos <span>24</span></button><button class="filter-tab" data-filter="Incidente">Incidentes <span>12</span></button><button class="filter-tab" data-filter="Solicitud">Solicitudes <span>8</span></button><button class="filter-tab" data-filter="Reclamo">Reclamos <span>4</span></button></div><label class="search-box">⌕ <input id="ticketSearch" type="search" placeholder="Buscar ticket..."></label></div>
-            <div class="table-wrap desk-table-wrap"><table><thead><tr><th>TICKET</th><th>TIPO / ASUNTO</th><th>REPORTADO POR</th><th>PRIORIDAD</th><th>ASIGNACIÓN</th><th>SLA</th><th></th></tr></thead><tbody id="deskRows">
-              <tr data-type="Incidente"><td><strong>INC-2841</strong><span class="cell-sub">hace 4 min</span></td><td><span class="type-chip incident-chip">Incidente</span><span class="ticket-subject">Latencia intermitente en checkout</span></td><td>Valeria Soto<span class="cell-sub">E-commerce</span></td><td><span class="priority p1">P1 · Crítica</span></td><td><span class="assignee"><span class="mini-avatar red-avatar">JP</span> José P.</span></td><td><span class="sla danger">00:18:42</span></td><td><button class="row-arrow" aria-label="Abrir INC-2841" data-action="show" data-message="INC-2841 seleccionado: incidente P1 asignado a José Paredes.">↗</button></td></tr>
-              <tr data-type="Incidente"><td><strong>INC-2838</strong><span class="cell-sub">hace 16 min</span></td><td><span class="type-chip incident-chip">Incidente</span><span class="ticket-subject">Precios desactualizados en sellers</span></td><td>Diego Muñoz<span class="cell-sub">Marketplace</span></td><td><span class="priority p2">P2 · Alta</span></td><td><span class="assignee"><span class="mini-avatar blue-avatar">AL</span> Andrea L.</span></td><td><span class="sla warning">01:24:09</span></td><td><button class="row-arrow" aria-label="Abrir INC-2838" data-action="show" data-message="INC-2838 seleccionado: incidente P2 en catálogo y precios.">↗</button></td></tr>
-              <tr data-type="Solicitud"><td><strong>REQ-1094</strong><span class="cell-sub">hace 28 min</span></td><td><span class="type-chip request-chip">Solicitud</span><span class="ticket-subject">Acceso temporal a consola de sellers</span></td><td>Camila Ríos<span class="cell-sub">Comercial</span></td><td><span class="priority p3">P3 · Media</span></td><td><span class="assignee"><span class="mini-avatar green-avatar">MR</span> Mesa N1</span></td><td><span class="sla safe">03:42:16</span></td><td><button class="row-arrow" aria-label="Abrir REQ-1094" data-action="show" data-message="REQ-1094 seleccionado: solicitud de acceso temporal.">↗</button></td></tr>
-              <tr data-type="Reclamo"><td><strong>CAT-0612</strong><span class="cell-sub">hace 42 min</span></td><td><span class="type-chip claim-chip">Reclamo catálogo</span><span class="ticket-subject">Variación de precio en publicación</span></td><td>Marco Vega<span class="cell-sub">Cliente web</span></td><td><span class="priority p2">P2 · Alta</span></td><td><span class="assignee"><span class="mini-avatar violet-avatar">CR</span> Carlos R.</span></td><td><span class="sla warning">00:52:11</span></td><td><button class="row-arrow" aria-label="Abrir CAT-0612" data-action="show" data-message="CAT-0612 seleccionado: reclamo sobre precio publicado.">↗</button></td></tr>
-              <tr data-type="Incidente"><td><strong>INC-2832</strong><span class="cell-sub">hace 51 min</span></td><td><span class="type-chip incident-chip">Incidente</span><span class="ticket-subject">Demora en confirmación de órdenes</span></td><td>Paula Díaz<span class="cell-sub">Operaciones</span></td><td><span class="priority p2">P2 · Alta</span></td><td><span class="assignee"><span class="mini-avatar blue-avatar">AL</span> Andrea L.</span></td><td><span class="sla safe">02:06:31</span></td><td><button class="row-arrow" aria-label="Abrir INC-2832" data-action="show" data-message="INC-2832 seleccionado: demora en confirmación de órdenes.">↗</button></td></tr>
-            </tbody></table></div><div class="pagination"><span>Mostrando <strong>5</strong> de <strong>24</strong> tickets</span><div><button aria-label="Página anterior">‹</button><button class="page-current">1</button><button>2</button><button>3</button><span>…</span><button>5</button><button aria-label="Página siguiente">›</button></div></div>
-          </section>
-          <aside class="desk-sidebar"><section class="panel detail-panel"><div class="panel-heading"><div><h2>Clasificación ITIL</h2><span class="section-note">Impacto × urgencia</span></div><span class="info-badge">i</span></div><div class="matrix-labels"><span>URGENCIA →</span><span>IMPACTO ↓</span></div><div class="impact-matrix"><div class="matrix-empty"></div><div class="matrix-head">BAJA</div><div class="matrix-head">MEDIA</div><div class="matrix-head">ALTA</div><div class="matrix-side">ALTO</div><div class="matrix-cell p1-cell">P1</div><div class="matrix-cell p1-cell">P1</div><div class="matrix-cell p1-cell">P1</div><div class="matrix-side">MEDIO</div><div class="matrix-cell p3-cell">P3</div><div class="matrix-cell p2-cell">P2</div><div class="matrix-cell p2-cell">P2</div><div class="matrix-side">BAJO</div><div class="matrix-cell p4-cell">P4</div><div class="matrix-cell p3-cell">P3</div><div class="matrix-cell p2-cell">P2</div></div><div class="priority-legend"><span><i class="p1-dot"></i>P1 Crítica</span><span><i class="p2-dot"></i>P2 Alta</span><span><i class="p3-dot"></i>P3 Media</span><span><i class="p4-dot"></i>P4 Baja</span></div></section>
-            <section class="panel knowledge-panel"><div class="panel-heading"><div><h2>Conocimiento sugerido</h2><span class="section-note">Relevante para INC-2841</span></div><span class="kb-count">3</span></div><a href="#" class="kb-item" data-action="show" data-message="KB-042 abierta: Diagnóstico de latencia en checkout."><span class="kb-icon">KB</span><span><strong>Diagnóstico de latencia en checkout</strong><small>KB-042 · Pagos · hace 2 días</small></span><span class="kb-arrow">↗</span></a><a href="#" class="kb-item" data-action="show" data-message="KB-018 abierta: Procedimiento de degradación controlada."><span class="kb-icon">KB</span><span><strong>Procedimiento de degradación controlada</strong><small>KB-018 · Continuidad · hace 1 sem.</small></span><span class="kb-arrow">↗</span></a><a href="#" class="kb-item" data-action="show" data-message="KB-031 abierta: Validación de pasarela de pago."><span class="kb-icon">KB</span><span><strong>Validación de pasarela de pago</strong><small>KB-031 · Pagos · hace 3 sem.</small></span><span class="kb-arrow">↗</span></a></section>
-            <section class="panel escalation-panel"><div class="panel-heading"><div><h2>Ruta de escalamiento</h2><span class="section-note">Incidente mayor · INC-2841</span></div></div><div class="escalation-steps"><div class="escalation-step done"><span>✓</span><div><strong>Nivel 1 · Service Desk</strong><small>José Paredes · 14:32</small></div></div><div class="step-connector done-line"></div><div class="escalation-step current"><span>2</span><div><strong>Nivel 2 · Especialista</strong><small>Andrea León · En análisis</small></div><b>ACTUAL</b></div><div class="step-connector"></div><div class="escalation-step"><span>3</span><div><strong>War Room</strong><small>Coordinación de crisis</small></div></div></div></section>
-            <section class="audit-note"><span>▣</span><div><strong>Registro auditable habilitado</strong><small>Acciones registradas por rol según ISO/IEC 20000-1.</small></div></section>
-          </aside></div>
-          <footer class="page-footer"><span>SGSTI · Punto Único de Contacto</span><span>Registro auditable activo <i>·</i> ITIL 4</span></footer>
-        </section>
-
-        <section class="view" id="view-warroom">
-          <div class="page-heading"><div><div class="eyebrow danger-eyebrow"><span class="eyebrow-dot"></span> GESTIÓN DE INCIDENTE MAYOR</div><h1>War Room <span class="heading-id">INC-2841</span></h1><p class="page-subtitle">Latencia intermitente en checkout · Inicio 14:28 · Líder: María Cárdenas</p></div><div class="heading-meta"><span class="live-indicator"><i></i> PUENTE ACTIVO</span><button class="button button-outline" data-action="show" data-message="El incidente mayor INC-2841 ha sido actualizado.">↻ Actualizar</button></div></div>
-          <div class="incident-banner"><div class="incident-level"><span class="major-icon">!</span><span><strong>INCIDENTE MAYOR ACTIVO</strong><small>Impacto en conversión y experiencia de compra</small></span></div><div class="incident-facts"><span><small>IMPACTO</small><strong>Alto · transacciones afectadas</strong></span><span><small>TIEMPO TRANSCURRIDO</small><strong class="elapsed">00:42:18</strong></span><span><small>INCIDENT COMMANDER</small><strong>María Cárdenas</strong></span></div><button class="button button-light" data-action="show" data-message="Se notificó al equipo de continuidad y stakeholders.">Notificar stakeholders</button></div>
-          <div class="warroom-grid"><section class="panel recovery-panel"><div class="panel-heading"><div><h2>Continuidad por servicio</h2><span class="section-note">Objetivos de recuperación y estado actual</span></div><span class="section-note right-note">PLAN DE CONTINUIDAD</span></div>
-            <div class="recovery-table"><div class="recovery-head"><span>SERVICIO AFECTADO</span><span>RTO OBJETIVO</span><span>RPO OBJETIVO</span><span>ESTADO</span><span>ACCIONES</span></div>
-              <div class="recovery-row"><span><b class="service-dot warn"></b><strong>SRV-03</strong> Pagos / Órdenes</span><span>≤ 30 min</span><span>≤ 5 min</span><span class="state-warn">Degradado</span><span class="recovery-actions"><button class="button button-danger-soft" data-action="show" data-message="Rollback solicitado para SRV-03. Requiere aprobación del Incident Commander.">Rollback</button><button class="button button-outline compact" data-action="show" data-message="Failover solicitado para SRV-03. Requiere confirmación del responsable de continuidad.">Failover</button></span></div>
-              <div class="recovery-row"><span><b class="service-dot ok"></b><strong>SRV-01</strong> Web / App</span><span>≤ 45 min</span><span>≤ 15 min</span><span class="state-ok">Operativo</span><span class="recovery-actions"><button class="button button-outline compact" data-action="show" data-message="Rollback preparado para SRV-01.">Rollback</button><button class="button button-outline compact" data-action="show" data-message="Failover preparado para SRV-01.">Failover</button></span></div>
-              <div class="recovery-row"><span><b class="service-dot ok"></b><strong>SRV-02</strong> Catálogo / Precios</span><span>≤ 60 min</span><span>≤ 15 min</span><span class="state-ok">Operativo</span><span class="recovery-actions"><button class="button button-outline compact" data-action="show" data-message="Rollback preparado para SRV-02.">Rollback</button><button class="button button-outline compact" data-action="show" data-message="Failover preparado para SRV-02.">Failover</button></span></div>
-            </div><div class="recovery-note"><span>i</span> Toda acción de recuperación requiere aprobación del Incident Commander y queda registrada en bitácora.</div></section>
-            <section class="panel timeline-panel"><div class="panel-heading"><div><h2>Bitácora de incidente</h2><span class="section-note">Registro en tiempo real · visible para equipo de crisis</span></div><button class="text-button" data-action="show" data-message="Bitácora exportada para auditoría.">Exportar <span>↓</span></button></div><div class="timeline"><div class="timeline-entry"><span class="timeline-dot red-timeline"></span><time>15:10:26</time><div><strong>Latencia supera umbral de alerta</strong><p>APM · p95 en checkout alcanzó 3.8 s. Alerta escalada a P1.</p><small>Sistema de monitoreo · Automático</small></div></div><div class="timeline-entry"><span class="timeline-dot amber-timeline"></span><time>15:02:11</time><div><strong>Especialista N2 asignado</strong><p>Andrea León se une al análisis de pagos y órdenes.</p><small>Service Desk · Nivel 2</small></div></div><div class="timeline-entry"><span class="timeline-dot blue-timeline"></span><time>14:46:03</time><div><strong>War Room activado</strong><p>Puente de crisis abierto. Se notifica a Operaciones y E-commerce.</p><small>María Cárdenas · Incident Commander</small></div></div><div class="timeline-entry"><span class="timeline-dot gray-timeline"></span><time>14:28:08</time><div><strong>Incidente registrado automáticamente</strong><p>Correlación de errores de pago y latencia en checkout.</p><small>Dynatrace APM · Integración</small></div></div></div><div class="timeline-compose"><input id="logInput" type="text" placeholder="Agregar actualización a la bitácora..."><button id="addLog" aria-label="Agregar a bitácora">↑</button></div></section>
-            <section class="panel comms-panel"><div class="panel-heading"><div><h2>Comunicaciones al cliente</h2><span class="section-note">Plantilla de aviso oficial</span></div><span class="draft-badge">BORRADOR</span></div><div class="comms-field"><label>ASUNTO</label><div>Estamos atendiendo una intermitencia en compras</div></div><div class="comms-field"><label>MENSAJE</label><div class="message-draft">Estamos experimentando intermitencias al completar algunas compras en falabella.com. Nuestro equipo técnico ya está trabajando para restablecer el servicio lo antes posible. Si tu compra fue procesada, recibirás una confirmación por correo. Agradecemos tu comprensión.</div></div><div class="comms-footer"><span>Canales: <b>Web · App · Redes sociales</b></span><button class="button button-outline compact" data-action="show" data-message="Vista previa del aviso oficial para clientes.">Vista previa</button><button class="button button-primary compact" data-action="show" data-message="Aviso guardado como borrador para revisión de Comunicaciones.">Guardar borrador</button></div></section>
-            <section class="panel problem-panel"><div class="panel-heading"><div><h2>Pase a Gestión de Problemas</h2><span class="section-note">Captura de causa raíz para prevenir recurrencias</span></div><span class="problem-state">PENDIENTE RCA</span></div><div class="problem-content"><div class="problem-field"><label>PROBLEMA</label><strong>PRB-0098 · Latencia en checkout durante alta demanda</strong></div><div class="problem-field"><label>BASE DE ERRORES CONOCIDOS</label><strong>KEDB-014 · Saturación de conexiones en pasarela</strong><small>Coincidencia posible · verificar antes de aplicar workaround</small></div><div class="problem-actions"><button class="text-button" data-action="show" data-message="Registro de análisis de causa raíz iniciado para PRB-0098.">＋ Crear RCA</button><button class="button button-outline compact" data-action="show" data-message="Incidente vinculado a KEDB-014 para investigación.">Vincular KEDB</button></div></div></section>
-          </div><footer class="page-footer"><span>SGSTI · Continuidad del servicio</span><span>Acciones críticas sujetas a aprobación <i>·</i> Registro auditable activo</span></footer>
-        </section>
-
-        <section class="view" id="view-changes">
-          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> ENABLEMENT &amp; MEJORA</div><h1>Control de cambios y mejora</h1><p class="page-subtitle">Gobierno del cambio, gestión de problemas y mejora continua del servicio.</p></div><div class="heading-meta"><span class="freeze-status"><span></span><span data-freeze-state>CHANGE FREEZE ACTIVO</span></span><button class="button button-primary" data-action="show" data-message="Solicitud de cambio preparada. El Change Freeze requiere aprobación excepcional.">＋ Solicitar cambio</button></div></div>
-          <div class="freeze-banner"><span class="freeze-icon">Ⅱ</span><div><strong data-freeze-title>Ventana de Change Freeze activa</strong><span data-freeze-description>Cyber WOW · Cambios no urgentes bloqueados hasta el 02 jun, 06:00</span></div><span class="freeze-scope" data-freeze-scope>EXCEPCIONES P1/P2 REQUIEREN APROBACIÓN CAB</span><button class="text-button" data-action="show" data-message="Política de Change Freeze: cambios P1/P2 requieren aprobación CAB y plan de rollback.">Ver política →</button></div>
-          <div class="change-summary"><div class="change-stat"><span class="change-stat-icon blue-bg">⟳</span><span><small>Cambios en evaluación</small><strong>6</strong></span><small class="stat-foot">2 requieren aprobación</small></div><div class="change-stat"><span class="change-stat-icon green-bg">✓</span><span><small>Implementados (30 días)</small><strong>42</strong></span><small class="stat-foot">98.2% exitosos</small></div><div class="change-stat"><span class="change-stat-icon violet-bg">◎</span><span><small>Problemas abiertos</small><strong>8</strong></span><small class="stat-foot">3 con RCA en curso</small></div><div class="change-stat"><span class="change-stat-icon amber-bg">↗</span><span><small>Iniciativas de mejora</small><strong>12</strong></span><small class="stat-foot">4 en progreso</small></div></div>
-          <div class="change-layout"><section class="panel changes-list-panel"><div class="panel-heading"><div><h2>Flujo de cambios</h2><span class="section-note">Cambios de precios y catálogo · doble aprobación</span></div><div class="change-filters"><button class="filter-tab selected" data-action="show" data-message="Mostrando todos los cambios.">Todos <span>6</span></button><button class="filter-tab" data-action="show" data-message="Mostrando cambios bloqueados por Change Freeze.">Bloqueados <span>3</span></button></div></div>
-            <div class="table-wrap"><table><thead><tr><th>ID / TIPO</th><th>CAMBIO SOLICITADO</th><th>RIESGO</th><th>APROBACIONES</th><th>VENTANA</th><th>ESTADO</th></tr></thead><tbody>
-              <tr><td><strong>CHG-0482</strong><span class="cell-sub">Normal · Catálogo</span></td><td>Actualizar precios campaña Cyber WOW<span class="cell-sub">Solicitante: Valeria Soto · Marketplace</span></td><td><span class="risk-medium">MEDIO</span></td><td><span class="approval"><span class="approved">✓</span> Negocio <span class="approval-sep">·</span> <span class="pending-check">◷</span> TI</span><span class="cell-sub">1 de 2 aprobaciones</span></td><td>02 jun · 06:30</td><td><span class="status-pill status-blocked">Bloqueado</span></td></tr>
-              <tr><td><strong>CHG-0481</strong><span class="cell-sub">Normal · Precios</span></td><td>Ajuste de reglas de descuento sellers<span class="cell-sub">Solicitante: Diego Muñoz · Comercial</span></td><td><span class="risk-high">ALTO</span></td><td><span class="approval"><span class="approved">✓</span> Negocio <span class="approval-sep">·</span> <span class="pending-check">◷</span> TI</span><span class="cell-sub">1 de 2 aprobaciones</span></td><td>02 jun · 07:00</td><td><span class="status-pill status-blocked">Bloqueado</span></td></tr>
-              <tr><td><strong>CHG-0479</strong><span class="cell-sub">Estándar · Catálogo</span></td><td>Corrección de atributos de producto<span class="cell-sub">Solicitante: Camila Ríos · E-commerce</span></td><td><span class="risk-low">BAJO</span></td><td><span class="approval"><span class="approved">✓</span> Negocio <span class="approval-sep">·</span> <span class="pending-check">◷</span> TI</span><span class="cell-sub">1 de 2 aprobaciones</span></td><td>02 jun · 08:00</td><td><span class="status-pill status-blocked">Bloqueado</span></td></tr>
-              <tr><td><strong>CHG-0476</strong><span class="cell-sub">Normal · Plataforma</span></td><td>Escalamiento de capacidad de checkout<span class="cell-sub">Solicitante: José Paredes · Operaciones</span></td><td><span class="risk-medium">MEDIO</span></td><td><span class="approval"><span class="approved">✓</span> Negocio <span class="approval-sep">·</span> <span class="approved">✓</span> TI</span><span class="cell-sub">Aprobado por ambas áreas</span></td><td>01 jun · 23:00</td><td><span class="status-pill status-approved">Aprobado</span></td></tr>
-            </tbody></table></div><div class="approval-note"><span>▣</span><span><strong>Doble aprobación obligatoria:</strong> todo cambio de catálogo o precios requiere aprobación de Negocio y TI, más plan de rollback documentado.</span></div>
-          </section>
-          <section class="panel change-detail-panel"><div class="panel-heading"><div><h2>CHG-0482</h2><span class="section-note">Actualizar precios campaña Cyber WOW</span></div><span class="status-pill status-blocked">Bloqueado</span></div><div class="change-detail-body"><div class="detail-block"><span>VENTANA SOLICITADA</span><strong>02 jun 2026 · 06:30 – 07:00</strong></div><div class="detail-block"><span>TIPO / RIESGO</span><strong>Normal · Catálogo / Precios <i class="risk-medium">MEDIO</i></strong></div><div class="approval-progress"><div class="approval-progress-head"><strong>Aprobaciones requeridas</strong><span>1 de 2</span></div><div class="approval-progress-track"><i></i></div><div class="approver-row"><span class="approver-mark approved-mark">✓</span><span><strong>Negocio · Valeria Soto</strong><small>Aprobado · 01 jun, 10:14</small></span></div><div class="approver-row"><span class="approver-mark pending-mark">◷</span><span><strong>TI · Responsable de cambios</strong><small>Pendiente de aprobación</small></span></div></div><div class="rollback-plan"><span class="rollback-icon">↶</span><span><strong>Plan de rollback documentado</strong><small>Revertir versión de catálogo v2.4.18</small></span><span class="checkmark">✓</span></div><button class="button button-disabled" id="scheduleChange" disabled>▣ Bloqueado por Change Freeze</button><p class="blocked-caption" id="changeBlockReason">Podrás programar este cambio cuando finalice la ventana de freeze.</p></div></section></div>
-          <div class="improvement-grid"><section class="panel problems-panel"><div class="panel-heading"><div><h2>Problemas y errores conocidos</h2><span class="section-note">Problem Management · KEDB</span></div><button class="text-button" data-action="show" data-message="Abriendo el registro de problemas conocidos.">Ver registro <span>→</span></button></div><div class="problem-row"><span class="problem-id">PRB-0098</span><span class="problem-title"><strong>Latencia en checkout durante alta demanda</strong><small>RCA en curso · vinculado a INC-2841</small></span><span class="kedb-tag">KEDB-014</span><span class="problem-owner"><span class="mini-avatar red-avatar">JP</span> J. Paredes</span><span class="status-pill status-work">Investigando</span></div><div class="problem-row"><span class="problem-id">PRB-0095</span><span class="problem-title"><strong>Desincronización de precios de sellers</strong><small>Workaround publicado · revisión pendiente</small></span><span class="kedb-tag">KEDB-012</span><span class="problem-owner"><span class="mini-avatar blue-avatar">AL</span> A. León</span><span class="status-pill status-approved">Workaround</span></div><div class="problem-row"><span class="problem-id">PRB-0091</span><span class="problem-title"><strong>Timeout intermitente en confirmación de órdenes</strong><small>RCA completado · acción de mejora abierta</small></span><span class="kedb-tag">—</span><span class="problem-owner"><span class="mini-avatar violet-avatar">CR</span> C. Rojas</span><span class="status-pill status-review">Pendiente PIR</span></div></section>
-            <section class="panel cir-panel"><div class="panel-heading"><div><h2>Mejora continua</h2><span class="section-note">CIR · PIR</span></div><button class="text-button" data-action="show" data-message="Abriendo el registro de mejora continua.">Ver CIR <span>→</span></button></div><div class="cir-progress"><div class="cir-donut"><span>12<small>CIR</small></span></div><div class="cir-data"><div><span>En progreso</span><strong>4</strong></div><div><span>Completadas este mes</span><strong>6</strong></div><div><span>PIR pendientes</span><strong class="amber-text">2</strong></div></div></div><div class="pir-card"><span class="pir-icon">↗</span><span><strong>PIR · Cyber WOW</strong><small>Revisión posterior · 05 jun 2026</small></span><span class="status-pill status-review">Programada</span></div></section></div>
-          <footer class="page-footer"><span>SGSTI · Gobierno del cambio y mejora continua</span><span>Doble aprobación habilitada <i>·</i> Change Freeze activo</span></footer>
-        </section>
+      <!-- Banner Dinámico de Estado de Campaña -->
+      <div class="freeze-banner frozen" id="campaignBanner" role="status">
+        <span id="campaignBannerText">
+          ⚡ <strong>VENTANA CRÍTICA CYBER WOW ACTIVA:</strong> Bloqueo de pases estándar a producción (Change Freeze). Todo cambio de emergencia requiere <strong>Doble Aprobación (Negocio + TI)</strong> y Plan de Rollback verificado.
+        </span>
+        <span class="badge badge-crit" id="campaignBannerTag">ISO 20000-1 · Control CAB</span>
       </div>
-    </main>
+
+      <main class="main-content">
+        <!-- VISTA 1: DASHBOARD OPERATIVO -->
+        <section id="view-dashboard" class="view active" aria-labelledby="currentViewTitle">
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <span class="kpi-label">Disponibilidad Global</span>
+              <div class="kpi-value" id="kpiAvailability">99.96%</div>
+              <div class="kpi-meta good">▲ Meta SLA ≥ 99.90%</div>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">MTTR (Tiempo Medio Resolución)</span>
+              <div class="kpi-value" id="kpiMttr">1.42h</div>
+              <div class="kpi-meta good">▼ -18 min vs. campaña previa</div>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">SLA Cumplido</span>
+              <div class="kpi-value" id="kpiSla">97.8%</div>
+              <div class="kpi-meta good">▲ Dentro de umbral ITIL</div>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">CSAT (Satisfacción)</span>
+              <div class="kpi-value" id="kpiCsat">4.8 / 5</div>
+              <div class="kpi-meta good">96% calificaciones positivas</div>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">FCR (Primer Contacto)</span>
+              <div class="kpi-value" id="kpiFcr">78.4%</div>
+              <div class="kpi-meta warn">Meta Nivel 1: 80.0%</div>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Cambios Exitosos</span>
+              <div class="kpi-value" id="kpiChanges">99.1%</div>
+              <div class="kpi-meta good">0 rollbacks fallidos</div>
+            </article>
+          </div>
+
+          <div class="grid-2">
+            <!-- Monitoreo de Servicios Críticos -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Monitoreo de Servicios Críticos (Catálogo de Servicios TI)</h2>
+                  <p class="card-subtitle">Estado operativo en tiempo real de infraestructura crítica y dependencias</p>
+                </div>
+                <span class="badge badge-info">5 Servicios Críticos</span>
+              </div>
+
+              <div class="service-list" id="serviceStatusList">
+                <div class="service-row">
+                  <div class="service-info">
+                    <span class="service-code">SRV-01 · CANAL DIGITAL</span>
+                    <span class="service-name">Web / App Storefront & CDN Edge</span>
+                    <span class="service-metrics">Latencia p95: 185 ms · Tráfico: 14,200 req/s · Uptime: 99.99%</span>
+                  </div>
+                  <span class="badge badge-ok">● Operativo</span>
+                </div>
+
+                <div class="service-row">
+                  <div class="service-info">
+                    <span class="service-code">SRV-02 · CORE COMERCIAL</span>
+                    <span class="service-name">Catálogo / Precios / Sellers (Microservicios)</span>
+                    <span class="service-metrics">Sincronización de precios activa · Cola Kafka: 120 ms</span>
+                  </div>
+                  <span class="badge badge-ok">● Operativo</span>
+                </div>
+
+                <div class="service-row">
+                  <div class="service-info">
+                    <span class="service-code">SRV-03 · TRANSACCIONAL</span>
+                    <span class="service-name">Pagos / Órdenes & Pasarela Checkout</span>
+                    <span class="service-metrics">Timeout intermitente en webhook 3DS · Tasa de reintento: 4.2%</span>
+                  </div>
+                  <span class="badge badge-crit" id="srv03Badge">▲ Degradado (P1 Activo)</span>
+                </div>
+
+                <div class="service-row">
+                  <div class="service-info">
+                    <span class="service-code">SRV-04 · LOGÍSTICA & ERP</span>
+                    <span class="service-name">OMS / Reserva de Stock & Despacho</span>
+                    <span class="service-metrics">Integración ERP estable · Batch de inventario al 100%</span>
+                  </div>
+                  <span class="badge badge-ok">● Operativo</span>
+                </div>
+
+                <div class="service-row">
+                  <div class="service-info">
+                    <span class="service-code">SRV-05 · SEGURIDAD & ACCESOS</span>
+                    <span class="service-name">IAM / SSO Corporativo & WAF Anti-Bot</span>
+                    <span class="service-metrics">Mitigación DDoS activa · 0 bloqueos de falsos positivos</span>
+                  </div>
+                  <span class="badge badge-ok">● Operativo</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Alertas Correlacionadas por APM -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Alertas Correlacionadas por Observabilidad (APM)</h2>
+                  <p class="card-subtitle">Eventos ingestados desde Dynatrace, Datadog y Prometheus</p>
+                </div>
+                <button type="button" class="btn btn-secondary" data-action="go-warroom">Ir al War Room →</button>
+              </div>
+
+              <div class="apm-list">
+                <div class="apm-item crit">
+                  <div class="apm-top">
+                    <span>DYNATRACE · PROBLEMA #DT-9941</span>
+                    <span>Hace 8 min · SRV-03</span>
+                  </div>
+                  <div class="apm-msg">Incremento de latencia p99 (> 4,200ms) en servicio CheckoutPaymentGateway</div>
+                  <div class="apm-sub">Correlacionado con ticket <strong>INC-2041 (P1)</strong>. Pool de conexiones agotado en nodo secundario.</div>
+                </div>
+
+                <div class="apm-item">
+                  <div class="apm-top">
+                    <span>DATADOG · MONITOR #DD-3108</span>
+                    <span>Hace 21 min · SRV-02</span>
+                  </div>
+                  <div class="apm-msg">Pico de lectura en caché Redis de Catálogo/Precios (84% uso de memoria)</div>
+                  <div class="apm-sub">Auto-scaling ejecutado preventivamente. Asociado a <strong>INC-2042 (P2)</strong>.</div>
+                </div>
+
+                <div class="apm-item ok">
+                  <div class="apm-top">
+                    <span>PROMETHEUS · K8S CLUSTER PROD</span>
+                    <span>Hace 35 min · SRV-01</span>
+                  </div>
+                  <div class="apm-msg">HPA escaló pods de Storefront de 24 a 40 réplicas por ráfaga Cyber WOW</div>
+                  <div class="apm-sub">Salud de contenedores al 100%. Sin pérdida de paquetes.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 2: CONSOLA SERVICE DESK -->
+        <section id="view-desk" class="view" aria-label="Consola Service Desk">
+          <div class="desk-layout">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Bandeja Unificada de Tickets (ITIL 4 Service Desk)</h2>
+                  <p class="card-subtitle">Filtra por clasificación ITIL, busca en tiempo real o actualiza el estado del flujo</p>
+                </div>
+                <button type="button" class="btn btn-primary" data-action="open-new-ticket">+ Nuevo Ticket</button>
+              </div>
+
+              <div class="desk-toolbar">
+                <div class="filter-tabs" role="group" aria-label="Filtrar por tipo de ticket">
+                  <button type="button" class="filter-tab active" data-filter="all">Todos</button>
+                  <button type="button" class="filter-tab" data-filter="Incidente">Incidentes</button>
+                  <button type="button" class="filter-tab" data-filter="Solicitud">Solicitudes</button>
+                  <button type="button" class="filter-tab" data-filter="Reclamo">Reclamos</button>
+                </div>
+                <input
+                  type="search"
+                  id="ticketSearchInput"
+                  class="search-input"
+                  placeholder="Buscar por ID (INC-2041), servicio (SRV-03), título o responsable..."
+                  aria-label="Buscar tickets"
+                />
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID / Tipo</th>
+                      <th>Asunto & Servicio</th>
+                      <th>Prioridad</th>
+                      <th>SLA Restante</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ticketTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel Lateral: Detalle del Ticket Seleccionado + Matriz ITIL + KB -->
+            <div style="display: flex; flex-direction: column; gap: 18px;">
+              <div class="card" id="ticketDetailCard">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title" id="detailTicketId">Selecciona un ticket</h3>
+                    <p class="card-subtitle" id="detailTicketMeta">Haz clic en cualquier fila para inspeccionar su trazabilidad ITIL</p>
+                  </div>
+                  <span class="p-badge p-1" id="detailTicketPriority">P1</span>
+                </div>
+                <p id="detailTicketDesc" style="font-size: 13.5px; color: var(--ink-secondary); margin-bottom: 12px;"></p>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--muted);" id="detailTicketExtra"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Matriz de Prioridad ITIL 4 (Impacto × Urgencia)</h3>
+                    <p class="card-subtitle">Cálculo estandarizado de criticidad y tiempos objetivo de respuesta</p>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="matrix-table">
+                    <thead>
+                      <tr>
+                        <th>Impacto \ Urgencia</th>
+                        <th>Alta (Crítica)</th>
+                        <th>Media</th>
+                        <th>Baja</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Alto (Multi-servicio)</strong></td>
+                        <td><span class="p-badge p-1">P1 · Crítica (15m)</span></td>
+                        <td><span class="p-badge p-2">P2 · Alta (1h)</span></td>
+                        <td><span class="p-badge p-3">P3 · Media (4h)</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong>Medio (Depto/Parcial)</strong></td>
+                        <td><span class="p-badge p-2">P2 · Alta (1h)</span></td>
+                        <td><span class="p-badge p-3">P3 · Media (4h)</span></td>
+                        <td><span class="p-badge p-4">P4 · Baja (24h)</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong>Bajo (Usuario individual)</strong></td>
+                        <td><span class="p-badge p-3">P3 · Media (4h)</span></td>
+                        <td><span class="p-badge p-4">P4 · Baja (24h)</span></td>
+                        <td><span class="p-badge p-4">P4 · Baja (24h)</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Base de Conocimiento (KB) & Ruta de Escalamiento</h3>
+                    <p class="card-subtitle">Artículos sugeridos para resolución en primer contacto (FCR)</p>
+                  </div>
+                </div>
+                <ul class="kb-list">
+                  <li class="kb-item">
+                    <span class="kb-code">KB-104</span>
+                    <strong>Runbook de contingencia Pasarela 3DS (SRV-03):</strong> Conmutación de tráfico al adquirente secundario cuando la latencia supere 3,500ms.
+                  </li>
+                  <li class="kb-item">
+                    <span class="kb-code">KB-089</span>
+                    <strong>Purga selectiva de caché CDN & Redis (SRV-02):</strong> Regeneración de llaves de precio sin invalidar sesiones activas del carrito.
+                  </li>
+                  <li class="kb-item">
+                    <span class="kb-code">ESC-TI</span>
+                    <strong>Ruta de Escalamiento:</strong> N1 Service Desk (0-15m) → N2 Ingeniería de Plataforma / SRE (15-45m) → N3 Arquitectura & Proveedor Cloud.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 3: WAR ROOM (INCIDENTES MAYORES) -->
+        <section id="view-warroom" class="view" aria-label="War Room de Incidentes Mayores">
+          <div class="grid-2">
+            <!-- Panel RTO / RPO y Acciones Rápidas de Contingencia -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Centro de Comando · Incidentes Mayores (P1)</h2>
+                  <p class="card-subtitle">Objetivos de recuperación (RTO / RPO) y ejecución de maniobras DRP</p>
+                </div>
+                <span class="badge badge-crit" id="warRoomStatusBadge">INC-2041 EN CURSO</span>
+              </div>
+
+              <div class="table-wrap" style="margin-bottom: 16px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Servicio</th>
+                      <th>RTO Objetivo</th>
+                      <th>RPO Objetivo</th>
+                      <th>Estado DRP</th>
+                      <th>Acción Rápida</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <div class="ticket-id">SRV-03 · Pagos/Órdenes</div>
+                        <div style="font-size: 12px; color: var(--muted);">Pasarela 3DS Primaria</div>
+                      </td>
+                      <td><strong>&lt; 15 min</strong></td>
+                      <td><strong>0 min (Síncrono)</strong></td>
+                      <td><span class="badge badge-crit" id="drpSrv03State">Degradación detectada</span></td>
+                      <td>
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                          <button type="button" class="btn btn-amber" data-action="trigger-failover" data-service="SRV-03">⚡ Failover Nodo B</button>
+                          <button type="button" class="btn btn-secondary" data-action="trigger-rollback" data-service="SRV-03">↩ Rollback v2.14</button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="ticket-id">SRV-02 · Catálogo/Precios</div>
+                        <div style="font-size: 12px; color: var(--muted);">Cluster Redis Multi-AZ</div>
+                      </td>
+                      <td><strong>&lt; 30 min</strong></td>
+                      <td><strong>&lt; 5 min</strong></td>
+                      <td><span class="badge badge-ok" id="drpSrv02State">Réplica saludable</span></td>
+                      <td>
+                        <button type="button" class="btn btn-secondary" data-action="trigger-failover" data-service="SRV-02">Balancear Réplica</button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="ticket-id">SRV-01 · Web / App</div>
+                        <div style="font-size: 12px; color: var(--muted);">CDN Multi-Región</div>
+                      </td>
+                      <td><strong>&lt; 10 min</strong></td>
+                      <td><strong>N/A (Stateless)</strong></td>
+                      <td><span class="badge badge-ok">100% Operativo</span></td>
+                      <td>
+                        <button type="button" class="btn btn-secondary" data-action="trigger-rollback" data-service="SRV-01">Purgar Edge Cache</button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Plantillas de Comunicación Oficial -->
+              <div style="border-top: 1px solid var(--border); padding-top: 14px;">
+                <h3 class="card-title" style="font-size: 14px; margin-bottom: 8px;">Plantillas de Comunicación Oficial (Stakeholders & Clientes)</h3>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" class="btn btn-secondary" data-action="insert-template" data-template="[COMUNICADO COMITÉ EJECUTIVO] Se activó protocolo War Room para INC-2041 (SRV-03). Tráfico conmutando a pasarela secundaria sin pérdida transaccional (RPO = 0).">
+                    📢 Insertar Aviso Comité Ejecutivo
+                  </button>
+                  <button type="button" class="btn btn-secondary" data-action="insert-template" data-template="[AVISO FRONTEND CLIENTES] Estamos procesando un alto volumen de pedidos por Cyber WOW. Tus métodos de pago se encuentran protegidos; si experimentas demora, reintenta en 60 segundos.">
+                    💬 Insertar Banner Preventivo Clientes
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bitácora Interactiva en Vivo (es-PE) -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Bitácora de Incidente Mayor en Vivo (Formato Local es-PE)</h2>
+                  <p class="card-subtitle">Registro inmutable y seguro (DOM textContent anti-XSS) para auditoría PIR</p>
+                </div>
+                <span class="badge badge-info" id="logEntryCount">4 eventos</span>
+              </div>
+
+              <div class="logbook-box" id="warRoomLogbook" aria-live="polite"></div>
+
+              <form id="warRoomLogForm" class="log-form">
+                <input
+                  type="text"
+                  id="warRoomLogInput"
+                  class="form-control"
+                  style="flex: 1;"
+                  placeholder="Escribe una acción técnica, hallazgo o acuerdo del War Room..."
+                  required
+                />
+                <button type="submit" class="btn btn-primary">Registrar en Bitácora</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 4: CONTROL DE CAMBIOS Y MEJORA CONTINUA -->
+        <section id="view-changes" class="view" aria-label="Control de Cambios y Mejora Continua">
+          <div class="grid-2">
+            <!-- Programación de Cambios (CAB) con Gobernanza Change Freeze -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Gobernanza de Cambios (CAB) & Ventana Change Freeze</h2>
+                  <p class="card-subtitle">Cumplimiento ISO/IEC 20000-1: Doble aprobación obligatoria durante campaña</p>
+                </div>
+                <span class="badge badge-warn" id="cabModeLabel">Modo Campaña Activo</span>
+              </div>
+
+              <form id="changeRequestForm" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; padding: 14px; border-radius: var(--radius-sm); background: var(--surface-alt); border: 1px solid var(--border);">
+                <div class="form-grid" style="margin-top: 0;">
+                  <div class="form-group">
+                    <label class="form-label" for="chgTitle">Descripción del Cambio (RFC)</label>
+                    <input type="text" id="chgTitle" class="form-control" placeholder="Ej. Ajuste de timeout en pool SRV-03" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="chgService">Servicio Afectado</label>
+                    <select id="chgService" class="form-control">
+                      <option value="SRV-03 · Pagos/Órdenes">SRV-03 · Pagos/Órdenes</option>
+                      <option value="SRV-01 · Web/App">SRV-01 · Web/App</option>
+                      <option value="SRV-02 · Catálogo/Precios">SRV-02 · Catálogo/Precios</option>
+                      <option value="SRV-04 · Logística/OMS">SRV-04 · Logística/OMS</option>
+                      <option value="SRV-05 · IAM/Seguridad">SRV-05 · IAM/Seguridad</option>
+                    </select>
+                  </div>
+                  <div class="form-group full">
+                    <label class="form-label" for="chgRollback">Plan de Rollback Verificado (Obligatorio)</label>
+                    <input type="text" id="chgRollback" class="form-control" placeholder="Ej. Revertir imagen Docker a tag estable v2.14.0 en < 2 min" required />
+                  </div>
+                </div>
+
+                <!-- Checkboxes de Doble Aprobación -->
+                <div style="display: flex; flex-wrap: wrap; gap: 16px; padding-top: 4px; font-size: 13px; font-weight: 600;">
+                  <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                    <input type="checkbox" id="approveBusiness" />
+                    <span>✔️ Aprobación Líder de Negocio</span>
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                    <input type="checkbox" id="approveTI" />
+                    <span>✔️ Aprobación Comité Técnico TI (CAB)</span>
+                  </label>
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                  <span id="changeFreezeNotice" style="font-size: 12px; color: var(--red-dark); font-weight: 700;">
+                    🔒 Change Freeze Activo: Marca ambas aprobaciones (Negocio + TI) para habilitar el pase.
+                  </span>
+                  <button type="submit" class="btn btn-primary" id="scheduleChange" disabled>
+                    Programar Cambio (RFC)
+                  </button>
+                </div>
+              </form>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID Cambio</th>
+                      <th>Servicio & Descripción</th>
+                      <th>Aprobación</th>
+                      <th>Plan de Rollback</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="changesTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Gestión de Problemas (PRB), Base de Errores Conocidos (KEDB) y PIR/CIR -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Gestión de Problemas (PRB), KEDB y Mejora Continua (PIR)</h2>
+                  <p class="card-subtitle">Análisis de causa raíz (RCA) para evitar recurrencia de incidentes</p>
+                </div>
+                <span class="badge badge-info">ITIL Problem Management</span>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Código</th>
+                      <th>Causa Raíz Identificada (RCA)</th>
+                      <th>Workaround (KEDB) & Estado PIR</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <span class="ticket-id">PRB-301</span>
+                        <div><span class="badge badge-crit" style="margin-top: 4px;">KEDB-88</span></div>
+                      </td>
+                      <td>
+                        <div class="ticket-title-cell">Saturación de pool TCP en webhook 3DS durante ráfagas &gt; 12k req/s</div>
+                        <div style="font-size: 12px; color: var(--muted);">Vinculado a INC-2041 · SRV-03</div>
+                      </td>
+                      <td>
+                        <div><strong>Workaround:</strong> Conmutar 50% de tráfico al nodo secundario y habilitar circuit-breaker de 3s.</div>
+                        <div style="margin-top: 4px;"><span class="badge badge-warn">PIR Programado Post-Campaña</span></div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="ticket-id">PRB-298</span>
+                        <div><span class="badge badge-info" style="margin-top: 4px;">KEDB-82</span></div>
+                      </td>
+                      <td>
+                        <div class="ticket-title-cell">Desfase de TTL en caché de precios promocionales al actualizar lote masivo</div>
+                        <div style="font-size: 12px; color: var(--muted);">Vinculado a INC-2042 · SRV-02</div>
+                      </td>
+                      <td>
+                        <div><strong>Workaround:</strong> Invalidación incremental por cola de eventos cada 60 segundos.</div>
+                        <div style="margin-top: 4px;"><span class="badge badge-ok">CIR Aprobado · Parche en QA</span></div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="ticket-id">PIR-114</span>
+                        <div><span class="badge badge-ok" style="margin-top: 4px;">Cerrado</span></div>
+                      </td>
+                      <td>
+                        <div class="ticket-title-cell">Revisión Post-Implementación: Pre-calentamiento de auto-scaling en K8s</div>
+                        <div style="font-size: 12px; color: var(--muted);">Mejora continua ISO 20000-1 · SRV-01</div>
+                      </td>
+                      <td>
+                        <div><strong>Resultado:</strong> Reducción de 34% en tiempo de aprovisionamiento de pods durante apertura de Cyber.</div>
+                        <div style="margin-top: 4px;"><span class="badge badge-ok">Efectividad Verificada</span></div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
   </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
+
+  <!-- MODAL: REGISTRAR NUEVO TICKET ITIL -->
+  <div class="modal-backdrop" id="newTicketModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="modalTitle">Registrar Nuevo Ticket (ITIL 4 Service Desk)</h2>
+          <p class="card-subtitle">La prioridad (P1–P4) y el SLA objetivo se calculan automáticamente según Impacto × Urgencia</p>
+        </div>
+        <button type="button" class="btn btn-secondary" data-action="close-modal">✕</button>
+      </div>
+
+      <form id="newTicketForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="ticketType">Clasificación ITIL</label>
+            <select id="ticketType" class="form-control" required>
+              <option value="Incidente">Incidente (Interrupción / Degradación)</option>
+              <option value="Solicitud">Solicitud de Servicio (Requerimiento estándar)</option>
+              <option value="Reclamo">Reclamo Operativo / Afectación Transaccional</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="ticketService">Servicio Crítico Afectado</label>
+            <select id="ticketService" class="form-control" required>
+              <option value="SRV-03 · Pagos/Órdenes">SRV-03 · Pagos/Órdenes</option>
+              <option value="SRV-01 · Web/App">SRV-01 · Web/App</option>
+              <option value="SRV-02 · Catálogo/Precios">SRV-02 · Catálogo/Precios</option>
+              <option value="SRV-04 · Logística/OMS">SRV-04 · Logística/OMS</option>
+              <option value="SRV-05 · IAM/Seguridad">SRV-05 · IAM/Seguridad</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label" for="ticketSubject">Asunto / Síntoma Técnico</label>
+            <input
+              type="text"
+              id="ticketSubject"
+              class="form-control"
+              placeholder="Ej. Latencia elevada al confirmar orden con medio de pago tarjeta"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="ticketImpact">Impacto en el Negocio</label>
+            <select id="ticketImpact" class="form-control">
+              <option value="high">Alto (Múltiples usuarios / Servicio crítico)</option>
+              <option value="medium" selected>Medio (Parcial / Degradación moderada)</option>
+              <option value="low">Bajo (Usuario individual / Consulta)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="ticketUrgency">Urgencia Operativa</label>
+            <select id="ticketUrgency" class="form-control">
+              <option value="high">Alta (Crítica en campaña / Sin workaround)</option>
+              <option value="medium" selected>Media (Existe workaround temporal)</option>
+              <option value="low">Baja (Planificable)</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <div class="priority-preview">
+              <span>Prioridad Calculada por Matriz ITIL:</span>
+              <span class="p-badge p-3" id="calculatedPriorityPreview">P3 · Media (SLA 4h)</span>
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label" for="ticketDesc">Detalle Técnico & Evidencia (Sin datos sensibles PII)</label>
+            <textarea
+              id="ticketDesc"
+              class="form-control"
+              rows="3"
+              placeholder="Describe el código de error, métrica APM o ID de transacción (No incluir DNI, correos ni tarjetas)..."
+              required
+            ></textarea>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
+          <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Crear Ticket ITIL</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Estado centralizado del MVP SGSTI (ITIL 4 & ISO/IEC 20000-1)
+      const state = {
+        currentView: 'dashboard',
+        currentFilter: 'all',
+        searchQuery: '',
+        campaignFreeze: true,
+        selectedTicketId: 'INC-2041',
+        tickets: [
+          {
+            id: 'INC-2041',
+            type: 'Incidente',
+            subject: 'Timeout intermitente en webhook de confirmación 3DS (Pasarela Checkout)',
+            service: 'SRV-03 · Pagos/Órdenes',
+            priority: 'P1',
+            sla: '12 min restantes',
+            status: 'En Curso',
+            owner: 'N2 SRE / Pagos',
+            description: 'Alerta correlacionada desde Dynatrace (#DT-9941). El nodo primario presenta saturación de pool de conexiones bajo ráfaga de campaña Cyber WOW.'
+          },
+          {
+            id: 'INC-2042',
+            type: 'Incidente',
+            subject: 'Demora de 45s en propagación de precios promocionales hacia vitrina',
+            service: 'SRV-02 · Catálogo/Precios',
+            priority: 'P2',
+            sla: '42 min restantes',
+            status: 'En Curso',
+            owner: 'N2 Plataforma',
+            description: 'Incremento de lectura en clúster Redis (#DD-3108). Se activó purga selectiva conforme al artículo KB-089.'
+          },
+          {
+            id: 'REQ-1108',
+            type: 'Solicitud',
+            subject: 'Ampliación preventiva de cuota de rate-limiting en WAF para IPs de pasarela',
+            service: 'SRV-05 · IAM/Seguridad',
+            priority: 'P3',
+            sla: '3h 15m restantes',
+            status: 'Abierto',
+            owner: 'SecOps TI',
+            description: 'Solicitud estándar del equipo de arquitectura para evitar falsos positivos en callbacks de confirmación de pago.'
+          },
+          {
+            id: 'CLM-0409',
+            type: 'Reclamo',
+            subject: 'Orden #ORD-884120 pagada sin generación inmediata de guía en OMS',
+            service: 'SRV-04 · Logística/OMS',
+            priority: 'P2',
+            sla: '50 min restantes',
+            status: 'En Curso',
+            owner: 'Soporte N2 OMS',
+            description: 'Desfase puntual en cola de integración ERP. Reprocesamiento manual en ejecución sin exposición de PII.'
+          },
+          {
+            id: 'REQ-1105',
+            type: 'Solicitud',
+            subject: 'Habilitación de perfil de lectura en Grafana para guardia de monitoreo Cyber',
+            service: 'SRV-01 · Web/App',
+            priority: 'P4',
+            sla: '18h restantes',
+            status: 'Resuelto',
+            owner: 'N1 Service Desk',
+            description: 'Acceso aprovisionado mediante grupo corporativo SSO según procedimiento estándar.'
+          },
+          {
+            id: 'INC-2039',
+            type: 'Incidente',
+            subject: 'Certificado TLS secundario próximo a expirar en subdominio estático',
+            service: 'SRV-01 · Web/App',
+            priority: 'P3',
+            sla: 'Cumplido',
+            status: 'Resuelto',
+            owner: 'Cloud Ops',
+            description: 'Renovación automática completada y verificada en todos los nodos del CDN.'
+          }
+        ],
+        changes: [
+          {
+            id: 'CHG-501',
+            service: 'SRV-01 · Web/App',
+            title: 'Pre-escalamiento automático de réplicas K8s Storefront (24 → 40 pods)',
+            approval: 'Negocio + TI (CAB)',
+            rollback: 'HPA minReplicas=24 en manifiesto Helm v3.2',
+            status: 'Exitoso'
+          },
+          {
+            id: 'CHG-502',
+            service: 'SRV-03 · Pagos/Órdenes',
+            title: 'Ajuste de circuit-breaker a 3,000ms y balanceo a pasarela secundaria',
+            approval: 'Emergencia (Negocio + TI)',
+            rollback: 'Revertir ConfigMap gateway-cb-v2.14 en 1 clic',
+            status: 'En Evaluación CAB'
+          }
+        ],
+        warRoomLogs: [
+          {
+            time: '09:14:05',
+            author: 'APM Dynatrace',
+            text: 'Detección automática de anomalía #DT-9941 en SRV-03 (latencia p99 > 4.2s). Se genera ticket P1 INC-2041.'
+          },
+          {
+            time: '09:16:22',
+            author: 'Incident Commander (TI)',
+            text: 'Se apertura sala War Room P1. Se verifica objetivo RTO < 15 min y RPO = 0 min.'
+          },
+          {
+            time: '09:19:40',
+            author: 'Ingeniería SRE',
+            text: 'Se aplica KB-104: preparando conmutación de tráfico al nodo secundario de pasarela.'
+          },
+          {
+            time: '09:22:10',
+            author: 'Coordinación Service Desk',
+            text: 'Notificación preventiva lista para envío a Comité Ejecutivo y monitoreo de canales.'
+          }
+        ]
+      };
+
+      const viewTitles = {
+        dashboard: 'Dashboard Operativo · Continuidad TI',
+        desk: 'Consola Service Desk · Gestión de Tickets ITIL 4',
+        warroom: 'War Room · Gestión de Incidentes Mayores & DRP',
+        changes: 'Control de Cambios (CAB), Problemas (PRB) y Mejora Continua'
+      };
+
+      // Cálculo de Matriz de Prioridad ITIL (Impacto x Urgencia)
+      function computePriority(impact, urgency) {
+        const matrix = {
+          high: { high: 'P1', medium: 'P2', low: 'P3' },
+          medium: { high: 'P2', medium: 'P3', low: 'P4' },
+          low: { high: 'P3', medium: 'P4', low: 'P4' }
+        };
+        const p = (matrix[impact] && matrix[impact][urgency]) || 'P3';
+        const slaMap = {
+          P1: { label: 'P1 · Crítica (SLA 15m)', slaText: '15 min restantes', cls: 'p-1' },
+          P2: { label: 'P2 · Alta (SLA 1h)', slaText: '59 min restantes', cls: 'p-2' },
+          P3: { label: 'P3 · Media (SLA 4h)', slaText: '4h 00m restantes', cls: 'p-3' },
+          P4: { label: 'P4 · Baja (SLA 24h)', slaText: '24h restantes', cls: 'p-4' }
+        };
+        return { code: p, ...slaMap[p] };
+      }
+
+      // Cambiar vista activa
+      function switchView(viewName) {
+        if (!viewTitles[viewName]) return;
+        state.currentView = viewName;
+
+        document.querySelectorAll('.view').forEach(function (sec) {
+          sec.classList.toggle('active', sec.id === 'view-' + viewName);
+        });
+
+        document.querySelectorAll('.nav-btn[data-view]').forEach(function (btn) {
+          const isTarget = btn.getAttribute('data-view') === viewName;
+          btn.classList.toggle('active', isTarget);
+          btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+        });
+
+        const titleEl = document.getElementById('currentViewTitle');
+        if (titleEl) {
+          titleEl.textContent = viewTitles[viewName];
+        }
+      }
+
+      // Renderizar tabla de tickets con DOM seguro (.textContent)
+      function renderTickets() {
+        const tbody = document.getElementById('ticketTableBody');
+        if (!tbody) return;
+        tbody.textContent = '';
+
+        const query = state.searchQuery.trim().toLowerCase();
+        const filtered = state.tickets.filter(function (t) {
+          const matchesType = state.currentFilter === 'all' || t.type === state.currentFilter;
+          const matchesQuery =
+            !query ||
+            t.id.toLowerCase().includes(query) ||
+            t.subject.toLowerCase().includes(query) ||
+            t.service.toLowerCase().includes(query) ||
+            t.owner.toLowerCase().includes(query) ||
+            t.priority.toLowerCase().includes(query);
+          return matchesType && matchesQuery;
+        });
+
+        // Actualizar contadores en navegación
+        const navTicketCount = document.getElementById('navTicketCount');
+        if (navTicketCount) {
+          navTicketCount.textContent = String(state.tickets.length);
+        }
+        const activeP1s = state.tickets.filter(function (t) {
+          return t.priority === 'P1' && t.status !== 'Resuelto';
+        }).length;
+        const navP1Count = document.getElementById('navP1Count');
+        if (navP1Count) {
+          navP1Count.textContent = activeP1s + ' P1';
+        }
+
+        if (filtered.length === 0) {
+          const emptyRow = document.createElement('tr');
+          const emptyCell = document.createElement('td');
+          emptyCell.colSpan = 5;
+          emptyCell.className = 'empty-state';
+          emptyCell.textContent = 'No se encontraron tickets que coincidan con el filtro o búsqueda actual.';
+          emptyRow.appendChild(emptyCell);
+          tbody.appendChild(emptyRow);
+          return;
+        }
+
+        filtered.forEach(function (ticket) {
+          const tr = document.createElement('tr');
+          if (ticket.id === state.selectedTicketId) {
+            tr.classList.add('selected-row');
+          }
+          tr.setAttribute('data-ticket-id', ticket.id);
+
+          // Columna 1: ID + Tipo
+          const tdId = document.createElement('td');
+          const idDiv = document.createElement('div');
+          idDiv.className = 'ticket-id';
+          idDiv.textContent = ticket.id;
+          const typeSpan = document.createElement('span');
+          typeSpan.style.fontSize = '11.5px';
+          typeSpan.style.color = 'var(--muted)';
+          typeSpan.textContent = ticket.type;
+          tdId.appendChild(idDiv);
+          tdId.appendChild(typeSpan);
+
+          // Columna 2: Asunto + Servicio
+          const tdSubject = document.createElement('td');
+          const subjDiv = document.createElement('div');
+          subjDiv.className = 'ticket-title-cell';
+          subjDiv.textContent = ticket.subject;
+          const srvDiv = document.createElement('div');
+          srvDiv.style.fontSize = '12px';
+          srvDiv.style.color = 'var(--muted)';
+          srvDiv.textContent = ticket.service + ' · Asignado a: ' + ticket.owner;
+          tdSubject.appendChild(subjDiv);
+          tdSubject.appendChild(srvDiv);
+
+          // Columna 3: Prioridad
+          const tdPriority = document.createElement('td');
+          const pSpan = document.createElement('span');
+          const pNum = ticket.priority.replace('P', '');
+          pSpan.className = 'p-badge p-' + pNum;
+          pSpan.textContent = ticket.priority;
+          tdPriority.appendChild(pSpan);
+
+          // Columna 4: SLA
+          const tdSla = document.createElement('td');
+          tdSla.style.fontWeight = '600';
+          tdSla.textContent = ticket.sla;
+
+          // Columna 5: Selector de Estado
+          const tdStatus = document.createElement('td');
+          const select = document.createElement('select');
+          select.className = 'select-inline';
+          select.setAttribute('aria-label', 'Cambiar estado de ' + ticket.id);
+          ['Abierto', 'En Curso', 'Resuelto'].forEach(function (st) {
+            const opt = document.createElement('option');
+            opt.value = st;
+            opt.textContent = st;
+            if (ticket.status === st) opt.selected = true;
+            select.appendChild(opt);
+          });
+          select.addEventListener('change', function (e) {
+            e.stopPropagation();
+            ticket.status = select.value;
+            if (ticket.status === 'Resuelto') {
+              ticket.sla = 'Cumplido';
+            }
+            renderTickets();
+            renderSelectedTicketDetail();
+          });
+          tdStatus.appendChild(select);
+
+          tr.appendChild(tdId);
+          tr.appendChild(tdSubject);
+          tr.appendChild(tdPriority);
+          tr.appendChild(tdSla);
+          tr.appendChild(tdStatus);
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Renderizar detalle del ticket seleccionado
+      function renderSelectedTicketDetail() {
+        const ticket = state.tickets.find(function (t) {
+          return t.id === state.selectedTicketId;
+        }) || state.tickets[0];
+
+        if (!ticket) return;
+
+        const idEl = document.getElementById('detailTicketId');
+        const metaEl = document.getElementById('detailTicketMeta');
+        const prioEl = document.getElementById('detailTicketPriority');
+        const descEl = document.getElementById('detailTicketDesc');
+        const extraEl = document.getElementById('detailTicketExtra');
+
+        idEl.textContent = ticket.id + ' · ' + ticket.subject;
+        metaEl.textContent = ticket.type + ' en ' + ticket.service + ' · Responsable: ' + ticket.owner;
+        prioEl.className = 'p-badge p-' + ticket.priority.replace('P', '');
+        prioEl.textContent = ticket.priority;
+        descEl.textContent = ticket.description;
+
+        extraEl.textContent = '';
+        const items = [
+          'Estado actual: ' + ticket.status,
+          'Objetivo SLA: ' + ticket.sla,
+          'Estándar: ITIL 4 Incident & Service Request Management'
+        ];
+        items.forEach(function (txt) {
+          const chip = document.createElement('span');
+          chip.className = 'badge badge-info';
+          chip.textContent = txt;
+          extraEl.appendChild(chip);
+        });
+      }
+
+      // Renderizar Bitácora del War Room usando textContent (Prevención DOM XSS)
+      function renderWarRoomLogs() {
+        const container = document.getElementById('warRoomLogbook');
+        const countBadge = document.getElementById('logEntryCount');
+        if (!container) return;
+
+        container.textContent = '';
+        state.warRoomLogs.forEach(function (entry) {
+          const row = document.createElement('div');
+          row.className = 'log-entry';
+
+          const timeSpan = document.createElement('span');
+          timeSpan.className = 'log-time';
+          timeSpan.textContent = '[' + entry.time + ']';
+
+          const authorSpan = document.createElement('span');
+          authorSpan.className = 'log-author';
+          authorSpan.textContent = entry.author + ':';
+
+          const msgSpan = document.createElement('span');
+          msgSpan.textContent = ' ' + entry.text;
+
+          row.appendChild(timeSpan);
+          row.appendChild(authorSpan);
+          row.appendChild(msgSpan);
+          container.appendChild(row);
+        });
+
+        container.scrollTop = container.scrollHeight;
+        if (countBadge) {
+          countBadge.textContent = state.warRoomLogs.length + ' eventos';
+        }
+      }
+
+      function addWarRoomLog(author, text) {
+        const cleanText = String(text || '').trim();
+        if (!cleanText) return;
+        const now = new Date().toLocaleTimeString('es-PE', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+        state.warRoomLogs.push({
+          time: now,
+          author: author,
+          text: cleanText
+        });
+        renderWarRoomLogs();
+      }
+
+      // Renderizar tabla de Control de Cambios (CAB)
+      function renderChangesTable() {
+        const tbody = document.getElementById('changesTableBody');
+        if (!tbody) return;
+        tbody.textContent = '';
+
+        state.changes.forEach(function (chg) {
+          const tr = document.createElement('tr');
+
+          const tdId = document.createElement('td');
+          tdId.className = 'ticket-id';
+          tdId.textContent = chg.id;
+
+          const tdDesc = document.createElement('td');
+          const titleDiv = document.createElement('div');
+          titleDiv.className = 'ticket-title-cell';
+          titleDiv.textContent = chg.title;
+          const srvDiv = document.createElement('div');
+          srvDiv.style.fontSize = '12px';
+          srvDiv.style.color = 'var(--muted)';
+          srvDiv.textContent = chg.service;
+          tdDesc.appendChild(titleDiv);
+          tdDesc.appendChild(srvDiv);
+
+          const tdApp = document.createElement('td');
+          tdApp.textContent = chg.approval;
+
+          const tdRb = document.createElement('td');
+          tdRb.textContent = chg.rollback;
+
+          const tdStatus = document.createElement('td');
+          const stBadge = document.createElement('span');
+          stBadge.className = chg.status === 'Exitoso' ? 'badge badge-ok' : 'badge badge-warn';
+          stBadge.textContent = chg.status;
+          tdStatus.appendChild(stBadge);
+
+          tr.appendChild(tdId);
+          tr.appendChild(tdDesc);
+          tr.appendChild(tdApp);
+          tr.appendChild(tdRb);
+          tr.appendChild(tdStatus);
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Sincronizar estado de "Modo Campaña / Change Freeze" y botón #scheduleChange
+      function updateFreezeUI() {
+        const isFrozen = state.campaignFreeze;
+        const headerBadge = document.getElementById('headerFreezeBadge');
+        const banner = document.getElementById('campaignBanner');
+        const bannerText = document.getElementById('campaignBannerText');
+        const bannerTag = document.getElementById('campaignBannerTag');
+        const cabModeLabel = document.getElementById('cabModeLabel');
+        const notice = document.getElementById('changeFreezeNotice');
+        const scheduleBtn = document.getElementById('scheduleChange');
+        const appBus = document.getElementById('approveBusiness').checked;
+        const appTI = document.getElementById('approveTI').checked;
+
+        if (isFrozen) {
+          headerBadge.className = 'freeze-pill is-frozen';
+          headerBadge.textContent = '🔒 Change Freeze Activo';
+          banner.className = 'freeze-banner frozen';
+          bannerText.innerHTML =
+            '⚡ <strong>VENTANA CRÍTICA CYBER WOW ACTIVA:</strong> Bloqueo de pases estándar a producción (Change Freeze). Todo cambio de emergencia requiere <strong>Doble Aprobación (Negocio + TI)</strong> y Plan de Rollback verificado.';
+          bannerTag.className = 'badge badge-crit';
+          bannerTag.textContent = 'ISO 20000-1 · Control CAB';
+          cabModeLabel.className = 'badge badge-warn';
+          cabModeLabel.textContent = 'Modo Campaña Activo';
+
+          const bothApproved = appBus && appTI;
+          scheduleBtn.disabled = !bothApproved;
+          notice.style.color = bothApproved ? 'var(--green-dark)' : 'var(--red-dark)';
+          notice.textContent = bothApproved
+            ? '✔️ Doble aprobación verificada (Negocio + TI). Pase de emergencia habilitado.'
+            : '🔒 Change Freeze Activo: Marca ambas aprobaciones (Negocio + TI) para habilitar el pase.';
+        } else {
+          headerBadge.className = 'freeze-pill is-open';
+          headerBadge.textContent = '🔓 Ventana Estándar Abierta';
+          banner.className = 'freeze-banner normal';
+          bannerText.innerHTML =
+            '✔️ <strong>OPERACIÓN NORMAL (VENTANA ABIERTA):</strong> Se permiten despliegues programados estándar conforme al calendario del Comité Técnico (CAB).';
+          bannerTag.className = 'badge badge-ok';
+          bannerTag.textContent = 'Ventana Regular';
+          cabModeLabel.className = 'badge badge-ok';
+          cabModeLabel.textContent = 'Ventana Regular CAB';
+
+          scheduleBtn.disabled = false;
+          notice.style.color = 'var(--green-dark)';
+          notice.textContent = '🔓 Change Freeze inactivo: Puedes programar cambios estándar directamente.';
+        }
+      }
+
+      // Actualizar vista previa de prioridad en el modal
+      function updateModalPriorityPreview() {
+        const impact = document.getElementById('ticketImpact').value;
+        const urgency = document.getElementById('ticketUrgency').value;
+        const preview = document.getElementById('calculatedPriorityPreview');
+        const res = computePriority(impact, urgency);
+        preview.className = 'p-badge ' + res.cls;
+        preview.textContent = res.label;
+      }
+
+      // Delegación centralizada de eventos
+      document.addEventListener('click', function (e) {
+        const navBtn = e.target.closest('[data-view]');
+        if (navBtn) {
+          switchView(navBtn.getAttribute('data-view'));
+          return;
+        }
+
+        const filterBtn = e.target.closest('[data-filter]');
+        if (filterBtn) {
+          state.currentFilter = filterBtn.getAttribute('data-filter');
+          document.querySelectorAll('.filter-tab').forEach(function (tab) {
+            tab.classList.toggle('active', tab === filterBtn);
+          });
+          renderTickets();
+          return;
+        }
+
+        const ticketRow = e.target.closest('tr[data-ticket-id]');
+        if (ticketRow && !e.target.closest('select')) {
+          state.selectedTicketId = ticketRow.getAttribute('data-ticket-id');
+          renderTickets();
+          renderSelectedTicketDetail();
+          return;
+        }
+
+        const actionBtn = e.target.closest('[data-action]');
+        if (!actionBtn) return;
+
+        const action = actionBtn.getAttribute('data-action');
+
+        if (action === 'open-new-ticket') {
+          document.getElementById('newTicketModal').classList.add('open');
+          updateModalPriorityPreview();
+        } else if (action === 'close-modal') {
+          document.getElementById('newTicketModal').classList.remove('open');
+        } else if (action === 'go-warroom') {
+          switchView('warroom');
+        } else if (action === 'trigger-failover') {
+          const srv = actionBtn.getAttribute('data-service');
+          addWarRoomLog(
+            'Automatización DRP',
+            'Failover ejecutado exitosamente en ' + srv + '. Tráfico redirigido a nodo secundario saludable (RPO = 0).'
+          );
+          if (srv === 'SRV-03') {
+            const badge = document.getElementById('drpSrv03State');
+            if (badge) {
+              badge.className = 'badge badge-ok';
+              badge.textContent = 'Failover Activo (Estable)';
+            }
+            const srv03Badge = document.getElementById('srv03Badge');
+            if (srv03Badge) {
+              srv03Badge.className = 'badge badge-warn';
+              srv03Badge.textContent = '● En Mitigación (Nodo B)';
+            }
+          }
+        } else if (action === 'trigger-rollback') {
+          const srv = actionBtn.getAttribute('data-service');
+          addWarRoomLog(
+            'Release Engineering',
+            'Rollback aplicado sobre ' + srv + ' hacia versión estable anterior. Verificación de health-checks al 100%.'
+          );
+        } else if (action === 'insert-template') {
+          const tpl = actionBtn.getAttribute('data-template');
+          const input = document.getElementById('warRoomLogInput');
+          if (input && tpl) {
+            input.value = tpl;
+            input.focus();
+          }
+        }
+      });
+
+      // Buscador en tiempo real
+      document.getElementById('ticketSearchInput').addEventListener('input', function (e) {
+        state.searchQuery = e.target.value;
+        renderTickets();
+      });
+
+      // Switch Modo Campaña / Change Freeze y aprobaciones
+      document.getElementById('campaignFreezeSwitch').addEventListener('change', function (e) {
+        state.campaignFreeze = e.target.checked;
+        updateFreezeUI();
+      });
+      document.getElementById('approveBusiness').addEventListener('change', updateFreezeUI);
+      document.getElementById('approveTI').addEventListener('change', updateFreezeUI);
+
+      // Eventos del modal de Nuevo Ticket
+      document.getElementById('ticketImpact').addEventListener('change', updateModalPriorityPreview);
+      document.getElementById('ticketUrgency').addEventListener('change', updateModalPriorityPreview);
+
+      document.getElementById('newTicketForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const type = document.getElementById('ticketType').value;
+        const service = document.getElementById('ticketService').value;
+        const subject = document.getElementById('ticketSubject').value.trim();
+        const impact = document.getElementById('ticketImpact').value;
+        const urgency = document.getElementById('ticketUrgency').value;
+        const desc = document.getElementById('ticketDesc').value.trim();
+
+        if (!subject || !desc) return;
+
+        const prio = computePriority(impact, urgency);
+        const prefix = type === 'Incidente' ? 'INC-' : type === 'Solicitud' ? 'REQ-' : 'CLM-';
+        const randomNum = Math.floor(2043 + Math.random() * 800);
+        const newId = prefix + randomNum;
+
+        const newTicket = {
+          id: newId,
+          type: type,
+          subject: subject,
+          service: service,
+          priority: prio.code,
+          sla: prio.slaText,
+          status: 'Abierto',
+          owner: prio.code === 'P1' ? 'N2 SRE / Guardia P1' : 'N1 Service Desk',
+          description: desc
+        };
+
+        state.tickets.unshift(newTicket);
+        state.selectedTicketId = newId;
+
+        if (prio.code === 'P1') {
+          addWarRoomLog(
+            'Service Desk ITIL',
+            'Nuevo incidente crítico ' + newId + ' (' + service + '): ' + subject
+          );
+        }
+
+        document.getElementById('newTicketForm').reset();
+        document.getElementById('newTicketModal').classList.remove('open');
+        switchView('desk');
+        renderTickets();
+        renderSelectedTicketDetail();
+      });
+
+      // Formulario de Bitácora del War Room
+      document.getElementById('warRoomLogForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const input = document.getElementById('warRoomLogInput');
+        addWarRoomLog('Operador Guardia TI', input.value);
+        input.value = '';
+      });
+
+      // Formulario de Programación de Cambios (RFC)
+      document.getElementById('changeRequestForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const titleInput = document.getElementById('chgTitle');
+        const serviceInput = document.getElementById('chgService');
+        const rollbackInput = document.getElementById('chgRollback');
+
+        const title = titleInput.value.trim();
+        const service = serviceInput.value;
+        const rollback = rollbackInput.value.trim();
+        if (!title || !rollback) return;
+
+        const newChgId = 'CHG-' + (500 + state.changes.length + 1);
+        state.changes.unshift({
+          id: newChgId,
+          service: service,
+          title: title,
+          approval: state.campaignFreeze ? 'Doble Aprobación (Negocio + TI)' : 'CAB Estándar',
+          rollback: rollback,
+          status: 'Programado'
+        });
+
+        addWarRoomLog(
+          'Control de Cambios CAB',
+          'Registrado ' + newChgId + ' en ' + service + ' con plan de rollback verificado.'
+        );
+
+        titleInput.value = '';
+        rollbackInput.value = '';
+        document.getElementById('approveBusiness').checked = false;
+        document.getElementById('approveTI').checked = false;
+        updateFreezeUI();
+        renderChangesTable();
+      });
+
+      // Inicialización del MVP
+      renderTickets();
+      renderSelectedTicketDetail();
+      renderWarRoomLogs();
+      renderChangesTable();
+      updateFreezeUI();
+    })();
+  </script>
 </body>
 </html>
